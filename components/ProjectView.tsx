@@ -49,6 +49,7 @@ export default function ProjectView({
   // Wysokość paska liczona z proporcji zdjęcia poziomego, w czystym CSS (patrz .project-strip
   // w globals.css) — dzięki temu jest poprawna już w HTML z serwera, bez czekania na hydrację.
   const landscapeImage = images.find((image) => image.width >= image.height) ?? images[0];
+  const referenceRatio = landscapeImage ? landscapeImage.width / landscapeImage.height : 1;
   const stripHeightStyle = landscapeImage
     ? ({
         '--ref-w': landscapeImage.width,
@@ -85,6 +86,58 @@ export default function ProjectView({
   }, [project.id, focusOnMount]);
 
   useEffect(() => () => glideRef.current?.stop(), []);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || typeof IntersectionObserver === 'undefined') return;
+
+    // Osobny obserwator poziomy, bo każdy pasek ma własny obszar przewijania.
+    const nearbyPhotos = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const photo = entry.target as HTMLImageElement;
+          photo.loading = 'eager';
+          nearbyPhotos.unobserve(photo);
+        }
+      },
+      { root: scroller, rootMargin: '0px 300%' }
+    );
+
+    // Pół ekranu nad i pod widokiem pobieramy zdjęcia z aktualnego kadru danego pasa.
+    const approachingRow = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        const { left, right } = scroller.getBoundingClientRect();
+        const photos = Array.from(scroller.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'));
+        const framedPhotos = photos.filter((photo) => {
+          const bounds = photo.getBoundingClientRect();
+          return bounds.right > left && bounds.left < right;
+        });
+        framedPhotos.forEach((photo) => {
+          photo.loading = 'eager';
+        });
+      },
+      { rootMargin: '50% 0px' }
+    );
+    approachingRow.observe(scroller);
+
+    // Szerszy bufor poziomy włączamy, gdy pas jest widoczny.
+    const visibleRow = new IntersectionObserver(([entry]) => {
+      nearbyPhotos.disconnect();
+      if (entry.isIntersecting) {
+        scroller.querySelectorAll('img[loading="lazy"]').forEach((photo) => {
+          nearbyPhotos.observe(photo);
+        });
+      }
+    });
+    visibleRow.observe(scroller);
+    return () => {
+      approachingRow.disconnect();
+      visibleRow.disconnect();
+      nearbyPhotos.disconnect();
+    };
+  }, [images]);
 
   // Dotyk obsługuje sama przeglądarka (brak touch-action: pan-y na kontenerze): daje to
   // bezwładność i gumowanie identyczne jak przy scrollu pionowym, oraz natywne blokowanie
@@ -233,6 +286,8 @@ export default function ProjectView({
             );
           }
 
+          const landscapeWidthVh = (80 * image.width) / image.height;
+          const portraitWidthVw = landscapeWidthVh / referenceRatio;
           return (
             <ProjectImageThumbnail
               key={i}
@@ -240,7 +295,7 @@ export default function ProjectView({
               image={image}
               alt={`${project.title} - zdjecie ${i + 1}`}
               fill
-              sizes="80vw"
+              sizes={`(orientation: landscape) ${landscapeWidthVh}vh, ${portraitWidthVw}vw`}
               preload={isEntryProject && i === 0}
               // Przy wejściu przez link do innego projektu góra listy maluje się, zanim strona
               // dosunie się do celu — pierwsze zdjęcie listy bywa wtedy LCP, więc nie może być lazy.
