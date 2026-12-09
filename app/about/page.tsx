@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const DETAIL_STYLE = 'text-gray-600 landscape:dark:text-gray-400';
 const SCROLL_CONTAINER_ID = 'about-scroll';
 const LINK_STYLE =
-  'transition-colors hover:text-gray-600 landscape:dark:hover:text-gray-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4';
+  'underline transition-colors hover:text-gray-600 landscape:dark:hover:text-gray-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4';
 
 const services = [
   [
@@ -131,7 +131,7 @@ export default function AboutPage() {
         id={SCROLL_CONTAINER_ID}
         className="no-scrollbar landscape:bg-background absolute inset-y-0 left-0 w-full overflow-y-auto overscroll-contain bg-white/75 text-left portrait:text-neutral-900 landscape:w-[40%]"
       >
-        <div className="flex min-h-full flex-col justify-center gap-3 px-[clamp(1.25rem,4vw,4rem)] pt-16">
+        <div className="flex min-h-full flex-col justify-center px-[clamp(1.25rem,4vw,4rem)] pt-16 landscape:gap-3">
           <div className="space-y-10 wrap-break-word landscape:-mt-8">
             <section>
               <h1 className="text-xl font-bold">ABOUT</h1>
@@ -256,17 +256,7 @@ export default function AboutPage() {
                         <span>
                           <DatedTitle date="2026" title="Honorable Mention" />, SARP Competition{' '}
                           {competition}, <em>{title}</em>,{' '}
-                          <span className="whitespace-nowrap">
-                            {city}
-                            {url && (
-                              <span
-                                aria-hidden="true"
-                                className={`ms-1.5 inline-block text-sm ${DETAIL_STYLE}`}
-                              >
-                                ↗
-                              </span>
-                            )}
-                          </span>
+                          <span className="whitespace-nowrap">{city}</span>
                         </span>
                       );
 
@@ -278,7 +268,7 @@ export default function AboutPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-describedby="sarp-team-credit"
-                              className={`block hover:underline focus-visible:underline ${LINK_STYLE}`}
+                              className={`block ${LINK_STYLE}`}
                             >
                               {label}
                             </a>
