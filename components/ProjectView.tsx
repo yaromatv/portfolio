@@ -261,7 +261,7 @@ export default function ProjectView({
         // Chrome startuje natywny drag'n'drop tekstu/obrazka na wciśniętym przycisku myszy
         // i przejmuje wtedy gest naszemu przeciąganiu.
         onDragStart={(e) => e.preventDefault()}
-        className="no-scrollbar flex h-full w-full items-center gap-3 overflow-x-auto pl-6 select-none"
+        className="no-scrollbar flex h-full w-full items-center gap-3 overflow-x-auto overscroll-x-contain pl-6 select-none"
       >
         <div className="w-56 shrink-0 self-start">
           <ProjectInfo project={project} />
