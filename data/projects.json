@@ -1,12 +1,12 @@
 [
   {
     "id": "koszalin",
-    "title": "Multimodal transfer hub",
+    "title": "Multimodal Transfer Hub",
     "location": "Koszalin, Poland",
     "year": 2026,
     "month": 5,
     "role": ["Architect", "Archviz", "Project Manager"],
-    "tools": ["SU", "AI", "Microstation", "PS"],
+    "tools": ["SU", "AI", "MicroStation", "PS"],
     "rating": 9,
     "awards": [
       {
@@ -22,7 +22,7 @@
     "year": 2026,
     "month": 3,
     "role": ["Interior Designer", "Archviz"],
-    "tools": ["Rhino", "AI", "Microstation", "PS"],
+    "tools": ["Rhino", "AI", "MicroStation", "PS"],
     "rating": 10,
     "awards": [
       {
@@ -55,7 +55,7 @@
   },
   {
     "id": "cegielniana",
-    "title": "Residental",
+    "title": "Residential",
     "location": "Rzeszów, Poland",
     "year": 2023,
     "month": 2,
@@ -77,18 +77,18 @@
   },
   {
     "id": "lodowisko",
-    "title": "Theme park",
+    "title": "Theme Park",
     "location": "Kielce, Poland",
     "year": 2023,
     "month": 6,
     "role": ["Architect", "3D"],
-    "tools": ["SU", "Microstation"],
+    "tools": ["SU", "MicroStation"],
     "rating": 6,
     "awards": []
   },
   {
     "id": "akwar",
-    "title": "Residental",
+    "title": "Residential",
     "location": "Rzeszów, Poland",
     "year": 2026,
     "month": 7,
@@ -99,7 +99,7 @@
   },
   {
     "id": "stalowa",
-    "title": "Mixed-use high-rise",
+    "title": "Mixed-Use High-Rise",
     "location": "Stalowa Wola, Poland",
     "year": 2025,
     "month": 4,
@@ -110,7 +110,7 @@
   },
   {
     "id": "potockiego",
-    "title": "Residental",
+    "title": "Residential",
     "location": "Rzeszów, Poland",
     "year": 2025,
     "month": 10,
@@ -143,7 +143,7 @@
   },
   {
     "id": "potokowa",
-    "title": "Residental",
+    "title": "Residential",
     "location": "Rzeszów, Poland",
     "year": 2025,
     "month": 10,
@@ -154,7 +154,7 @@
   },
   {
     "id": "bawialnia",
-    "title": "Play room",
+    "title": "Playroom",
     "location": "Kielce, Poland",
     "year": 2023,
     "month": 7,
@@ -165,7 +165,7 @@
   },
   {
     "id": "game-zone",
-    "title": "Play room",
+    "title": "Playroom",
     "location": "Kielce, Poland",
     "year": 2023,
     "month": 12,

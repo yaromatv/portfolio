@@ -1,317 +1,392 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import type { ReactNode } from 'react';
+import BackToTop from '@/components/BackToTop';
 import SmoothWheelArea from '@/components/SmoothWheelArea';
+import projects from '@/data/projects.json';
 
 export const metadata: Metadata = {
   title: 'Yaroslav Matvieiev / About',
-  description: 'Architekt i fullstack developer — Yaroslav Matvieiev',
+  description: 'Yaroslav Matvieiev, multidisciplinary architect and designer based in Poland',
 };
 
-interface TextSegment {
-  type: 'text' | 'bold' | 'gray' | 'italic';
-  content: string;
-  // Opcjonalny adres — segment staje się wtedy klikalnym linkiem.
-  href?: string;
-}
+const DETAIL_STYLE = 'text-gray-600 landscape:dark:text-gray-400';
+const SCROLL_CONTAINER_ID = 'about-scroll';
+const LINK_STYLE =
+  'transition-colors hover:text-gray-600 landscape:dark:hover:text-gray-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4';
 
-interface TextSection {
-  heading: string;
-  lines: TextSegment[][];
-}
+const services = [
+  [
+    'Architecture',
+    'concept design, architectural competitions, feasibility and capacity studies, construction documentation',
+  ],
+  [
+    'Interior design',
+    'comprehensive design of residential, commercial and cultural interiors, from initial concept to on-site supervision and completion',
+  ],
+  [
+    'Architectural visualization',
+    'high-end imagery and video content for competitions, investors and marketing, combining traditional and AI-assisted workflows',
+  ],
+  [
+    '3D modeling',
+    'architectural modeling, including modeling existing buildings from point cloud data',
+  ],
+  [
+    'Design technology & workflow optimization',
+    'custom plugin development, BIM and design workflow standardization, process automation and integration of emerging technologies into architectural practice',
+  ],
+];
 
-// ODSTĘP TEKSTU OD KRAWĘDZI JEGO TŁA — jedna wartość na wszystkie cztery krawędzie
-// i obie orientacje ekranu. Skala Tailwinda: p-4 = 1rem, p-6 = 1.5rem, p-8 = 2rem, p-10 = 2.5rem.
-const TEXT_PADDING = 'p-16';
+const tools = [
+  ['BIM & CAD', 'Archicad, Revit, AutoCAD, Bentley MicroStation'],
+  ['3D Modeling', 'SketchUp + LayOut, Rhino + Grasshopper, 3ds Max'],
+  ['Rendering', 'Corona, V-Ray, D5 Render, Twinmotion, Lumion'],
+  ['AI-Assisted Visual Production', 'ComfyUI, AI-assisted image and video workflows'],
+  ['AI-Assisted Development', 'OpenAI Codex, Claude Code'],
+  [
+    'Programming & Web Technologies',
+    'HTML, CSS, JavaScript, TypeScript, React, Next.js, Node.js, Git, GitHub',
+  ],
+  ['Digital Fabrication & Prototyping', '3D printing, physical prototyping'],
+  ['Post-Production & Video Editing', 'Adobe Photoshop, Lightroom, Premiere Pro'],
+];
 
-// KOREKTA ODSTĘPU O WYSOKOŚĆ NAVBARU (navbar = h-8 = 2rem), dokładana do TEXT_PADDING:
-// poziom: góra − 1 navbar (`-mt-8`), dół + 1 navbar (`mb-8`)
-// pion: dół + 2 navbary (`mb-16`)
-// Uwaga: w poziomie TEXT_PADDING nie może być mniejszy niż p-8, bo początek tekstu
-// wyszedłby ponad górną krawędź panelu.
-const NAVBAR_OFFSET = 'landscape:-mt-8 landscape:mb-8 portrait:mb-16';
+const languages = [
+  ['Polish', 'C2'],
+  ['English', 'C1'],
+  ['Ukrainian', 'C2'],
+  ['Russian', 'C2'],
+];
 
-// NAGŁÓWEK SEKCJI — rozmiar i styl. Rozmiar: text-base / text-lg / text-xl / text-2xl,
-// grubość: font-medium / font-semibold / font-bold, dodatkowo np. `uppercase`, `tracking-wide`.
-const HEADING_STYLE = 'text-xl font-bold';
-
-// ODSTĘP MIĘDZY NAGŁÓWKIEM A PIERWSZĄ LINIJKĄ TEKSTU pod nim.
-const HEADING_GAP = 'mt-4';
-
-// LINKI (email, LinkedIn) — ta sama reakcja na hover co w navbarze.
-const LINK_STYLE = 'transition-colors hover:text-gray-400';
-
-// SZEROKOŚĆ PANELU Z TEKSTEM na ekranie poziomym. Obie wartości muszą być takie same:
-// pierwsza ustawia szerokość panelu, druga odsuwa zdjęcie o tyle samo od lewej,
-// żeby zdjęcie zajmowało dokładnie resztę ekranu i nie chowało się pod tekstem.
-const PANEL_WIDTH = 'landscape:w-[40%]';
-const PHOTO_OFFSET = 'landscape:left-[40%]';
-
-// PRZESUNIĘCIE ZDJĘCIA W PRAWO na ekranie pionowym. Zmieniaj liczbę w `-35vw`:
-// prawa krawędź zdjęcia wychodzi o tyle (w % szerokości ekranu) poza prawą krawędź ekranu,
-// więc widać więcej lewej części zdjęcia. 0vw = zdjęcie równo do prawej krawędzi.
-const PHOTO_SHIFT_PORTRAIT = 'portrait:object-[right_-43vw_top_50%]';
-
-// Mockup typografii — treść tymczasowa, docelowy tekst "O mnie" wejdzie później.
-const sections: TextSection[] = [
+const sarpAwards = [
   {
-    heading: ' ',
-    lines: [
-      [
-        { type: 'text', content: 'I’m Yaroslav Matvieiev, an ' },
-        { type: 'bold', content: 'architect, interior designer and 3D visualization specialist' },
-        { type: 'text', content: ' based in Kraków, Poland.' },
-      ],
-      [
-        { type: 'text', content: 'I studied architecture in ' },
-        { type: 'text', content: 'Kraków, Amsterdam and the Basque Country' },
-        {
-          type: 'text',
-          content: ', and have worked on projects in Poland, Italy and the Netherlands.',
-        },
-      ],
-      [
-        { type: 'text', content: 'For four years I ' },
-        { type: 'text', content: 'led visualization at MWM Architekci' },
-        {
-          type: 'text',
-          content: ', where I twice rebuilt the studio’s rendering workflow from the ground up.',
-        },
-      ],
-      [
-        {
-          type: 'text',
-          content:
-            'My background in computer science drives a constant search for better tools and faster, higher-quality workflows.',
-        },
-      ],
-    ],
+    projectId: 'koszalin',
+    competition: '#1093',
+    title: 'Jamno Multimodal Transfer Hub',
+    city: 'Koszalin',
   },
   {
-    heading: 'WHAT I DO',
-    lines: [
-      [
-        { type: 'bold', content: 'Architectural visualization' },
-        {
-          type: 'text',
-          content:
-            ' / images for competitions, investors and marketing, using classic and AI-assisted workflows',
-        },
-      ],
-      [
-        { type: 'bold', content: 'Architecture' },
-        {
-          type: 'text',
-          content:
-            ' / concept design, competition entries, capacity studies and construction documentation',
-        },
-      ],
-      [
-        { type: 'bold', content: 'Interior design' },
-        {
-          type: 'text',
-          content:
-            ' / full-scope projects, from concept to completion, for residential common areas, commercial and cultural spaces as well as private clients',
-        },
-      ],
-      [
-        { type: 'bold', content: '3D modeling' },
-        { type: 'text', content: ' / including modeling existing buildings from point cloud data' },
-      ],
-    ],
-  },
-  {
-    heading: 'EXPERIENCE',
-    lines: [
-      [
-        { type: 'bold', content: '2019 – present / Architect & Interior Designer' },
-        { type: 'text', content: ' / Independent practice' },
-      ],
-      [{ type: 'gray', content: 'Architecture and interiors for private clients' }],
-      [
-        { type: 'bold', content: '2022 – 2026 / Architect, 3D Generalist & Lead Visualizer' },
-        { type: 'text', content: ' / MWM Architekci, Rzeszów' },
-      ],
-      [
-        {
-          type: 'gray',
-          content:
-            'Led visualization across residential, commercial, public and cultural projects; interior design, concepts and competitions',
-        },
-      ],
-      [
-        { type: 'bold', content: '2022 / Architect, Project & Construction Manager' },
-        { type: 'text', content: ' / Apartment, Rotterdam' },
-      ],
-      [
-        { type: 'bold', content: '2021 / Junior Architect' },
-        { type: 'text', content: ' / OP Architekten, Kraków' },
-      ],
-      [
-        { type: 'bold', content: '2020 / 3D Visualization Artist, Junior Architect' },
-        { type: 'text', content: ' / ATELIER9, Ciabaudo, Italy' },
-      ],
-    ],
-  },
-  {
-    heading: 'RECOGNITION',
-    lines: [
-      [
-        { type: 'bold', content: '2026 / Honorable mention' },
-        { type: 'text', content: ', SARP Competition #1093, ' },
-        { type: 'italic', content: 'Jamno Multimodal Transfer Hub' },
-        { type: 'text', content: ', Koszalin' },
-      ],
-      [
-        { type: 'bold', content: '2026 / Honorable mention' },
-        { type: 'text', content: ', SARP Competition #398, ' },
-        { type: 'italic', content: 'Energia Inowrocławia' },
-        { type: 'text', content: ' Culture & Education Center, Inowrocław' },
-      ],
-      [{ type: 'gray', content: 'Both entries were developed with the MWM Architekci team' }],
-    ],
-  },
-  {
-    heading: 'EDUCATION',
-    lines: [
-      [
-        { type: 'bold', content: '2016 – 2021 / MSc Eng. Architecture' },
-        {
-          type: 'text',
-          content:
-            ' / Cracow University of Technology, with Erasmus exchanges at Amsterdam University of Applied Sciences and the University of the Basque Country',
-        },
-      ],
-      [
-        { type: 'bold', content: '2012 – 2016 / Computer Science' },
-        {
-          type: 'text',
-          content:
-            ' / Cracow University of Technology; Taras Shevchenko National University of Kyiv',
-        },
-      ],
-    ],
-  },
-  {
-    heading: 'TOOLS',
-    lines: [
-      [
-        { type: 'bold', content: 'BIM & CAD: ' },
-        { type: 'text', content: 'Revit, ArchiCAD, AutoCAD, Bentley MicroStation' },
-      ],
-      [
-        { type: 'bold', content: '3D modeling: ' },
-        { type: 'text', content: 'SketchUp + LayOut, Rhino + Grasshopper, 3ds Max' },
-      ],
-      [
-        { type: 'bold', content: 'Rendering: ' },
-        { type: 'text', content: 'Corona, V-Ray, D5 Render, Twinmotion' },
-      ],
-      [
-        { type: 'bold', content: 'AI visualization: ' },
-        { type: 'text', content: 'ComfyUI' },
-      ],
-      [
-        { type: 'bold', content: 'Post-production: ' },
-        { type: 'text', content: 'Adobe Photoshop, Lightroom, Premiere Pro' },
-      ],
-    ],
-  },
-  {
-    heading: 'CONTACT',
-    lines: [
-      [{ type: 'text', content: 'Open to new opportunities and collaborations' }],
-      [
-        { type: 'bold', content: 'Email: ' },
-        { type: 'text', content: 'yaromatv@gmail.com', href: 'mailto:yaromatv@gmail.com' },
-      ],
-      [
-        { type: 'bold', content: 'LinkedIn: ' },
-        {
-          type: 'text',
-          content: 'linkedin.com/in/yaroslavmatvieiev',
-          href: 'https://www.linkedin.com/in/yaroslavmatvieiev',
-        },
-      ],
-      [{ type: 'gray', content: 'CV available on request' }],
-    ],
+    projectId: 'inowroclaw',
+    competition: '#398',
+    title: 'Energia Inowrocławia Culture & Education Center',
+    city: 'Inowrocław',
   },
 ];
 
-function segmentClassName(type: TextSegment['type']) {
-  switch (type) {
-    case 'bold':
-      return 'font-bold';
-    case 'gray':
-      return 'text-gray-500';
-    case 'italic':
-      return 'italic';
-    default:
-      return '';
-  }
+function AboutSection({ heading, children }: { heading: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-xl font-bold">{heading}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function DatedTitle({ date, title }: { date: string; title: string }) {
+  return (
+    <>
+      <strong>{date}</strong> / <strong>{title}</strong>
+    </>
+  );
+}
+
+function Entry({
+  date,
+  title,
+  context,
+  children,
+}: {
+  date: string;
+  title: string;
+  context?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div>
+      <p>
+        <DatedTitle date={date} title={title} />
+        {context && ` / ${context}`}
+      </p>
+      {children && <div className={`mt-1 space-y-1.5 ${DETAIL_STYLE}`}>{children}</div>}
+    </div>
+  );
 }
 
 export default function AboutPage() {
   return (
-    <main className="relative h-[calc(100vh-2rem)] overflow-hidden">
-      {/* poziom: zdjęcie zajmuje tylko obszar na prawo od panelu z tekstem, przez co
-          mieści się na pełnej wysokości ekranu i jest wykadrowane do środka tego obszaru,
-          zamiast być docinane u góry i u dołu na całej szerokości ekranu */}
-      <div className={`absolute inset-0 ${PHOTO_OFFSET}`}>
+    <main lang="en" className="relative h-[calc(100dvh-2rem)] overflow-hidden">
+      <div className="absolute inset-0 landscape:left-[40%]">
         <Image
           src="/images/me.jpg"
           alt="Yaroslav Matvieiev"
           fill
           preload
           sizes="(orientation: landscape) 60vw, 100vw"
-          className={`object-cover object-right ${PHOTO_SHIFT_PORTRAIT}`}
+          className="object-cover object-right portrait:object-[right_-43vw_top_50%]"
         />
       </div>
 
-      {/* pion: cała szerokość ekranu, półprzezroczyste białe tło nad zdjęciem
-          poziom: 40% szerokości po lewej, tło strony (białe / w dark mode czarne) —
-          pod panelem nie ma tu zdjęcia, więc biel/70 dawałaby w dark mode szary
-          `no-scrollbar` (app/globals.css) chowa pasek przewijania
-          kolor tekstu: w pionie zawsze czarny (tło jest zawsze jasne), w poziomie wg motywu */}
       <SmoothWheelArea
-        className={`no-scrollbar landscape:bg-background absolute inset-y-0 left-0 w-full overflow-y-auto overscroll-contain bg-white/75 text-left portrait:text-neutral-900 ${PANEL_WIDTH}`}
+        id={SCROLL_CONTAINER_ID}
+        className="no-scrollbar landscape:bg-background absolute inset-y-0 left-0 w-full overflow-y-auto overscroll-contain bg-white/75 text-left portrait:text-neutral-900 landscape:w-[40%]"
       >
-        {/* min-h-full + justify-center: tekst jest wyśrodkowany, gdy się mieści,
-            a gdy jest dłuższy niż ekran — rośnie w dół i scrolluje się od góry */}
-        <div className={`flex min-h-full flex-col justify-center ${TEXT_PADDING}`}>
-          <div className={NAVBAR_OFFSET}>
-            {sections.map((section, sectionIndex) => (
-              <div key={section.heading}>
-                {/* odstęp MIĘDZY SEKCJAMI — zmieniaj `mt-10` */}
-                <h2 className={`${HEADING_STYLE} ${sectionIndex === 0 ? '' : 'mt-10'}`}>
-                  {section.heading}
-                </h2>
-                {section.lines.map((line, index) => (
-                  // odstęp MIĘDZY LINIJKAMI tekstu — zmieniaj `mt-2.5`;
-                  // pierwsza linijka pod nagłówkiem ma osobny odstęp HEADING_GAP
-                  <p key={index} className={index === 0 ? HEADING_GAP : 'mt-2.5'}>
-                    {line.map((segment, segmentIndex) =>
-                      segment.href ? (
-                        <a
-                          key={segmentIndex}
-                          href={segment.href}
-                          {...(segment.href.startsWith('http')
-                            ? { target: '_blank', rel: 'noopener noreferrer' }
-                            : {})}
-                          className={`${segmentClassName(segment.type)} ${LINK_STYLE}`}
-                        >
-                          {segment.content}
-                        </a>
-                      ) : (
-                        <span key={segmentIndex} className={segmentClassName(segment.type)}>
-                          {segment.content}
-                        </span>
-                      )
-                    )}
-                  </p>
-                ))}
+        <div className="flex min-h-full flex-col justify-center gap-3 px-[clamp(1.25rem,4vw,4rem)] pt-16">
+          <div className="space-y-10 wrap-break-word landscape:-mt-8">
+            <section>
+              <h1 className="text-xl font-bold">ABOUT</h1>
+              <div className="mt-4 space-y-2.5">
+                <p>
+                  I’m Yaroslav Matvieiev, a{' '}
+                  <strong>multidisciplinary architect and designer</strong> based in Poland, working
+                  at the intersection of architecture, design and technology.
+                </p>
+                <p>
+                  Educated in Kraków, Amsterdam and the Basque Country, I have contributed to
+                  architectural and interior projects across Poland, Italy and the Netherlands.
+                </p>
+                <p>
+                  For four years, I led architectural visualization at MWM Architekci, where I twice
+                  rebuilt the studio’s visualization workflow and introduced AI-assisted production
+                  methods.
+                </p>
+                <p>
+                  With a background in computer science, I’m particularly interested in emerging
+                  technologies, process optimization and developing custom tools that make design
+                  and creative workflows more efficient.
+                </p>
+                <p>
+                  Beyond architecture, my interests extend to industrial design, furniture and
+                  lighting design, with a hands-on approach to prototyping and digital fabrication.
+                </p>
               </div>
-            ))}
+            </section>
+
+            <AboutSection heading="WHAT I DO">
+              <ul className="space-y-2.5" role="list">
+                {services.map(([name, description]) => (
+                  <li key={name}>
+                    <strong>{name}</strong> / {description}
+                  </li>
+                ))}
+              </ul>
+            </AboutSection>
+
+            <AboutSection heading="EXPERIENCE">
+              <div className="space-y-4">
+                <Entry
+                  date="2019 – present"
+                  title="Architect & Interior Designer"
+                  context="Independent practice"
+                >
+                  <p>
+                    Architecture, interior design, custom furniture and lighting design, including
+                    product development, physical prototyping and digital fabrication.
+                  </p>
+                  <p>
+                    Development of custom digital tools for architectural workflows, including a
+                    SketchUp plugin.
+                  </p>
+                </Entry>
+
+                <Entry
+                  date="2022 – 2026"
+                  title="Architect, 3D Generalist & Lead Visualizer"
+                  context="MWM Architekci, Rzeszów"
+                >
+                  <p>
+                    Led architectural visualization across residential, commercial, public and
+                    cultural projects.
+                  </p>
+                  <p>
+                    Rebuilt the studio’s visualization workflow twice, first by transitioning
+                    between rendering engines and later by introducing AI-driven production methods.
+                  </p>
+                  <p>
+                    Standardized 3D modeling and documentation workflows in SketchUp and LayOut
+                    within the interior design department, improving collaboration with the
+                    architectural design department.
+                  </p>
+                  <p>
+                    Trained team members in efficient 3D modeling techniques and plugin-assisted
+                    workflows.
+                  </p>
+                  <p>
+                    Contributed to architectural concepts, interior design and architectural
+                    competitions.
+                  </p>
+                </Entry>
+
+                <Entry
+                  date="2022"
+                  title="Architect, Project & Construction Manager"
+                  context="Private client, Rotterdam"
+                >
+                  <p>
+                    Developed a bespoke apartment design from initial concept through detailed
+                    construction documentation, incorporating custom mechanical solutions,
+                    including a ceiling-retractable bed and a floor-integrated retractable table.
+                  </p>
+                  <p>
+                    Managed on-site construction works, coordinated contractors, oversaw material
+                    procurement and project finances.
+                  </p>
+                </Entry>
+
+                <Entry date="2021" title="Junior Architect" context="OP Architekten, Kraków" />
+                <Entry
+                  date="2020"
+                  title="3D Visualization Artist & Junior Architect"
+                  context="ATELIER9, Ciabaudo, Italy"
+                />
+              </div>
+            </AboutSection>
+
+            <AboutSection heading="AWARDS & RECOGNITION">
+              <div className="space-y-4">
+                <div>
+                  <ul className="space-y-2.5" role="list">
+                    {sarpAwards.map(({ projectId, competition, title, city }) => {
+                      const url = projects
+                        .find((project) => project.id === projectId)
+                        ?.awards.find((award) =>
+                          award.label.includes(`Competition ${competition} `)
+                        )?.url;
+                      const label = (
+                        <span>
+                          <DatedTitle date="2026" title="Honorable Mention" />, SARP Competition{' '}
+                          {competition}, <em>{title}</em>,{' '}
+                          <span className="whitespace-nowrap">
+                            {city}
+                            {url && (
+                              <span
+                                aria-hidden="true"
+                                className={`ms-1.5 inline-block text-sm ${DETAIL_STYLE}`}
+                              >
+                                ↗
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                      );
+
+                      return (
+                        <li key={projectId}>
+                          {url ? (
+                            <a
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-describedby="sarp-team-credit"
+                              className={`block hover:underline focus-visible:underline ${LINK_STYLE}`}
+                            >
+                              {label}
+                            </a>
+                          ) : (
+                            label
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p id="sarp-team-credit" className={`mt-1 ${DETAIL_STYLE}`}>
+                    Both entries were developed with the MWM Architekci team
+                  </p>
+                </div>
+
+                <div>
+                  <p>
+                    <DatedTitle date="2024" title="2nd Place" />, NASA International Space Apps
+                    Challenge, Stalowa Wola, Poland
+                  </p>
+                  <p className={`mt-1 ${DETAIL_STYLE}`}>
+                    Originated the project concept, collaborated with the team on its development
+                    and produced the final video presentation
+                  </p>
+                </div>
+              </div>
+            </AboutSection>
+
+            <AboutSection heading="EDUCATION">
+              <div className="space-y-4">
+                <div>
+                  <Entry date="2016 – 2021" title="Cracow University of Technology">
+                    <p>MSc Eng. / Architecture and Urban Planning</p>
+                  </Entry>
+                  <div className="mt-2.5 space-y-2.5 ps-4">
+                    <Entry date="2020 – 2021" title="University of the Basque Country">
+                      <p>Higher Technical School of Architecture / Erasmus+</p>
+                    </Entry>
+                    <Entry date="2019" title="Amsterdam University of Applied Sciences">
+                      <p>Academy of Architecture / Erasmus+</p>
+                    </Entry>
+                  </div>
+                </div>
+
+                <Entry date="2013 – 2016" title="Cracow University of Technology">
+                  <p>Computer Science studies</p>
+                  <p>Faculty of Electrical and Computer Engineering</p>
+                  <p>Faculty of Physics, Mathematics and Computer Science</p>
+                </Entry>
+
+                <Entry date="2012 – 2013" title="Taras Shevchenko National University of Kyiv">
+                  <p>Applied Mathematics and Computer Science studies</p>
+                  <p>Faculty of Cybernetics</p>
+                </Entry>
+
+                <Entry date="2023 – 2024" title="GoIT">
+                  <p>Full-Stack Developer Program (MERN)</p>
+                </Entry>
+              </div>
+            </AboutSection>
+
+            <AboutSection heading="TOOLS & TECHNOLOGIES">
+              <ul className="space-y-2.5" role="list">
+                {tools.map(([name, description]) => (
+                  <li key={name}>
+                    <strong>{name}:</strong> {description}
+                  </li>
+                ))}
+              </ul>
+            </AboutSection>
+
+            <AboutSection heading="LANGUAGES">
+              <ul className="space-y-2.5" role="list">
+                {languages.map(([language, level]) => (
+                  <li key={language}>
+                    <strong>{language}</strong> / {level}
+                  </li>
+                ))}
+              </ul>
+            </AboutSection>
+
+            <AboutSection heading="CONTACT">
+              <div className="space-y-2.5">
+                <p>
+                  Open to new professional opportunities, freelance projects and international
+                  collaborations — on-site or remote.
+                </p>
+                <p>
+                  <strong>Email:</strong>{' '}
+                  <a href="mailto:yaromatv@gmail.com" className={LINK_STYLE}>
+                    yaromatv@gmail.com
+                  </a>
+                </p>
+                <p>
+                  <strong>LinkedIn:</strong>{' '}
+                  <a
+                    href="https://www.linkedin.com/in/yaroslavmatvieiev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_STYLE}
+                  >
+                    linkedin.com/in/yaroslavmatvieiev
+                  </a>
+                </p>
+              </div>
+            </AboutSection>
           </div>
+          <BackToTop scrollContainerId={SCROLL_CONTAINER_ID} />
         </div>
       </SmoothWheelArea>
     </main>
